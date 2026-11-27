@@ -20,6 +20,9 @@ const state = {
 };
 
 function renderBoard() {
+  // Keep the keyboard on the control the shopper just used: re-rendering
+  // replaces the controls, so remember the focused control and restore it.
+  const activeId = document.activeElement ? document.activeElement.id : "";
   const shown = applyFilters(deals, state);
   app.innerHTML = board(state, shown, deals.length);
   const q = app.querySelector("#q");
@@ -39,12 +42,20 @@ function renderBoard() {
     app.querySelector(`#${id}`).addEventListener("change", (e) => {
       state[key] = e.target.value;
       renderBoard();
+      const again = app.querySelector(`#${id}`);
+      if (again) again.focus();
     });
   }
   app.querySelector("#minOff").addEventListener("change", (e) => {
     state.minOff = Number(e.target.value);
     renderBoard();
+    const again = app.querySelector("#minOff");
+    if (again) again.focus();
   });
+  if (activeId && activeId !== "q") {
+    const again = app.querySelector(`#${activeId}`);
+    if (again) again.focus();
+  }
 }
 
 function render() {
